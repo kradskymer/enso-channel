@@ -1,7 +1,7 @@
 use enso_channel::{errors::TryRecvError, ChanReadRefs, ChanReceiver, ChanSender};
 
 fn main() {
-    let (sender, receiver) = enso_channel::mpsc::channel::<u64>(16).unwrap();
+    let (sender, mut receiver) = enso_channel::mpsc::channel::<u64>(16).unwrap();
     sender.try_send(42).unwrap();
     // Drop sender to initiate shutdown.
     drop(sender);

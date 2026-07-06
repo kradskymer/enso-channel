@@ -232,12 +232,12 @@ impl<T> ChanReceiver<T> for Receiver<T> {
         Self: 'this,
         T: 'this;
 
-    fn try_recv(&self) -> Result<Self::ReadRef<'_>, crate::errors::TryRecvError> {
+    fn try_recv(&mut self) -> Result<Self::ReadRef<'_>, crate::errors::TryRecvError> {
         self.inner.try_recv().map(|inner| ReadRef { inner })
     }
 
     fn try_recv_at_most(
-        &self,
+        &mut self,
         limit: usize,
     ) -> Result<Self::ReadRefs<'_>, crate::errors::TryRecvError> {
         self.inner
@@ -246,12 +246,12 @@ impl<T> ChanReceiver<T> for Receiver<T> {
     }
 
     #[cfg(feature = "async-receiver")]
-    async fn recv_async(&self) -> Option<Self::ReadRef<'_>> {
+    async fn recv_async(&mut self) -> Option<Self::ReadRef<'_>> {
         self.inner.recv_async().await.map(|inner| ReadRef { inner })
     }
 
     #[cfg(feature = "async-receiver")]
-    async fn recv_at_most_async<'a>(&'a self, limit: usize) -> Option<Self::ReadRefs<'a>>
+    async fn recv_at_most_async<'a>(&'a mut self, limit: usize) -> Option<Self::ReadRefs<'a>>
     where
         T: 'a,
     {

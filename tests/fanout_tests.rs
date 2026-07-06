@@ -73,7 +73,7 @@ fn test_partial_receivers_disconnect_will_not_block_others(
     }
     permits.commit();
 
-    let rx = rxs.pop().unwrap();
+    let mut rx = rxs.pop().unwrap();
     {
         let batch = rx.try_recv_at_most(DEFAULT_CHANNEL_SIZE).unwrap();
         batch
