@@ -95,6 +95,17 @@
 //! let _ = *first;
 //! ```
 //!
+//! The Receiver receiving methods requires a mut reference to prevent invalid sharing between
+//! threads.
+//!
+//! ```compile_fail
+//! let (tx, rx) = mpsc::channel::<u64>(4);
+//! let rx = std::sync::Arc::new(rx);
+//! std::thread::spawn(move || {
+//!     let _ = rx.try_recv().unwrap();
+//! });
+//! ```
+//!
 //! ## Public API modules
 //!
 //! - [`mpsc`]: multi-producer, single-consumer
@@ -231,7 +242,7 @@
 //! use enso_channel::slot_recycler::ResetWithDefault;
 //!
 //! fn main() {
-//!     let (tx, rx) = mpsc::channel::<u64>(64).unwrap();
+//!     let (tx, mut rx) = mpsc::channel::<u64>(64).unwrap();
 //!
 //!     // Single send/recv
 //!     tx.try_send(42).unwrap();
