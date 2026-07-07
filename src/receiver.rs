@@ -209,6 +209,18 @@ where
     fn finish(self) {
         drop(self)
     }
+
+    fn len(&self) -> usize {
+        if self.end_seq == Sequence::INIT {
+            0
+        } else {
+            (self.end_seq - self.start_seq + 1).value() as usize
+        }
+    }
+
+    fn is_empty(&self) -> bool {
+        self.end_seq == Sequence::INIT
+    }
 }
 
 /// A trait for receiving values from a channel.
