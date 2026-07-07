@@ -71,7 +71,7 @@
 //! ```compile_fail
 //! use enso_channel::mpsc;
 //! # use enso_channel::prelude::*;
-//! let (tx, rx) = mpsc::channel::<u64>(4);
+//! let (tx, mut rx) = mpsc::channel::<u64>(4);
 //! tx.try_send(1).unwrap();
 //!
 //! let r: &u64 = {
@@ -86,7 +86,7 @@
 //! ```compile_fail
 //! use enso_channel::mpsc;
 //! # use enso_channel::prelude::*;
-//! let (tx, rx) = mpsc::channel::<u64>(4);
+//! let (tx, mut rx) = mpsc::channel::<u64>(4);
 //! tx.try_send(1).unwrap();
 //!
 //! let batch = rx.try_recv_at_most(1).unwrap();
@@ -99,7 +99,7 @@
 //! threads.
 //!
 //! ```compile_fail
-//! let (tx, rx) = mpsc::channel::<u64>(4);
+//! let (tx, mut rx) = mpsc::channel::<u64>(4);
 //! let rx = std::sync::Arc::new(rx);
 //! std::thread::spawn(move || {
 //!     let _ = rx.try_recv().unwrap();

@@ -108,7 +108,7 @@ cannot outlive it:
 
 ````rust,compile_fail
 use enso_channel::mpsc;
-let (tx, rx) = mpsc::channel::<u64>(4);
+let (tx, mut rx) = mpsc::channel::<u64>(4);
 tx.try_send(1).unwrap();
 
 let r: &u64 = {
@@ -122,7 +122,7 @@ And you can’t commit (drop/`finish`) the guard while holding a reference from 
 
 ````rust,compile_fail
 use enso_channel::mpsc;
-let (tx, rx) = mpsc::channel::<u64>(4);
+let (tx, mut rx) = mpsc::channel::<u64>(4);
 tx.try_send(1).unwrap();
 
 let batch = rx.try_recv_at_most(1).unwrap();
@@ -131,10 +131,21 @@ batch.finish();
 let _ = *first;
 ````
 
+The Receiver receiving methods requires a mut reference to prevent invalid sharing between
+threads.
+
+````rust,compile_fail
+let (tx, mut rx) = mpsc::channel::<u64>(4);
+let rx = std::sync::Arc::new(rx);
+std::thread::spawn(move || {
+    let _ = rx.try_recv().unwrap();
+});
+````
+
 ### Public API modules
 
-* [`mpsc`](https://docs.rs/enso-channel/0.2.0/enso_channel/mpsc/index.html): multi-producer, single-consumer
-* [`fanout`](https://docs.rs/enso-channel/0.2.0/enso_channel/fanout/index.html): lossless fixed-N fanout (each receiver sees every item)
+* [`mpsc`](https://docs.rs/enso-channel/0.2.3/enso_channel/mpsc/index.html): multi-producer, single-consumer
+* [`fanout`](https://docs.rs/enso-channel/0.2.3/enso_channel/fanout/index.html): lossless fixed-N fanout (each receiver sees every item)
 
 ### Non-goals
 
@@ -268,7 +279,7 @@ use enso_channel::prelude::*;
 use enso_channel::slot_recycler::ResetWithDefault;
 
 fn main() {
-    let (tx, rx) = mpsc::channel::<u64>(64).unwrap();
+    let (tx, mut rx) = mpsc::channel::<u64>(64).unwrap();
 
     // Single send/recv
     tx.try_send(42).unwrap();
@@ -278,7 +289,7 @@ fn main() {
     }
 
     // Batch send
-    let batch = tx.try_send_at_most(8, ResetWithDefault).unwrap();
+    let mut batch = tx.try_send_at_most(8, ResetWithDefault).unwrap();
     for i in 1..=8 {
         batch.next().unwrap().write(i);
     }
@@ -328,7 +339,7 @@ For example:
 #### Panic safety: poison shutdown
 
 The two-phase commit pattern (claim → write → commit) depends on
-[`SlotRecycler`](https://docs.rs/enso-channel/0.2.0/enso_channel/slot_recycler/trait.SlotRecycler.html) as the fallback for unwritten slots.
+[`SlotRecycler`](https://docs.rs/enso-channel/0.2.3/enso_channel/slot_recycler/trait.SlotRecycler.html) as the fallback for unwritten slots.
 **Your `SlotRecycler` must never panic** — it is the last defense for repairing
 stale claims.
 

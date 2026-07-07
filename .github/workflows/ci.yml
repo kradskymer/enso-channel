@@ -57,6 +57,16 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
 
+  sync-readme:
+    name: Sync README
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@nightly
+      - run: cargo install cargo-sync-rdme
+      - run: cargo sync-rdme --toolchain nightly --check
+
   miri:
     name: Miri
     runs-on: ubuntu-latest
