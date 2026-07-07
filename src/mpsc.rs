@@ -218,6 +218,14 @@ impl<'a, T> ChanReadRefs<'a, T> for ReadRefs<'a, T> {
     fn finish(self) {
         self.inner.finish();
     }
+
+    fn len(&self) -> usize {
+        self.inner.len()
+    }
+
+    fn is_empty(&self) -> bool {
+        self.inner.is_empty()
+    }
 }
 
 impl<T> ChanReceiver<T> for Receiver<T> {

@@ -286,6 +286,12 @@ pub trait ChanReadRefs<'a, T: 'a> {
     /// Returns an iterator over the values in the batch.
     fn iter(&self) -> impl Iterator<Item = &'a T> + '_;
 
+    /// Returns the number of values in the batch.
+    fn len(&self) -> usize;
+
+    /// Returns `true` if the batch is empty.
+    fn is_empty(&self) -> bool;
+
     /// Consumes the reference, releasing it to the channel.
     fn finish(self);
 }

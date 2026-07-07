@@ -488,3 +488,34 @@ fn test_write_permit_panic_will_prevent_subsequent_sent_data_receiving<
         assert!(matches!(rx.try_recv(), Err(TryRecvError::Disconnected)));
     }
 }
+
+#[rstest]
+#[case::mpsc(mpsc_channel(DEFAULT_CHANNEL_SIZE))]
+#[case::fanout(fanout_channel(DEFAULT_CHANNEL_SIZE))]
+fn test_read_refs_len_is_empty<S: ChanSender<usize> + 'static, R: ChanReceiver<usize>>(
+    #[case] (tx, mut rxs): (S, Vec<R>),
+) {
+    let mut permits = tx.try_send_at_most(8, ResetWithDefault).unwrap();
+    for i in 0..permits.total_reserved() {
+        permits.next().unwrap().write(i);
+    }
+    permits.commit();
+
+    let mut rx = rxs.pop().unwrap();
+    let refs = rx.try_recv_at_most(0).unwrap();
+    assert_eq!(refs.len(), 0);
+    assert!(refs.is_empty());
+    refs.finish();
+
+    let refs = rx.try_recv_at_most(3).unwrap();
+    assert_eq!(refs.len(), 3);
+    assert!(!refs.is_empty());
+    refs.finish();
+
+    let refs = rx.try_recv_at_most(10).unwrap();
+    assert_eq!(refs.len(), 5);
+    assert!(!refs.is_empty());
+    refs.finish();
+
+    assert!(matches!(rx.try_recv_at_most(10), Err(TryRecvError::Empty)));
+}
